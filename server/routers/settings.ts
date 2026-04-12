@@ -187,4 +187,27 @@ export const settingsRouter = router({
         throw new Error(`TTS config update error: ${message}`);
       }
     }),
+
+  updateTTSAutoPlay: protectedProcedure
+    .input(
+      z.object({
+        ttsAutoPlay: z.boolean(),
+      })
+    )
+    .mutation(async ({ ctx, input }) => {
+      try {
+        const updated = await updateUserSettings(ctx.user.id, {
+          ttsAutoPlay: input.ttsAutoPlay,
+        });
+
+        return {
+          success: true,
+          ttsAutoPlay: updated?.ttsAutoPlay ?? false,
+          message: 'Auto-Play setting updated successfully.',
+        };
+      } catch (error) {
+        const message = error instanceof Error ? error.message : 'Failed to update Auto-Play setting';
+        throw new Error(`Auto-Play update error: ${message}`);
+      }
+    }),
 });

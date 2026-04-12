@@ -371,3 +371,13 @@
 - [x] Test Voice Button für Vorschau
 - [x] Save Settings mit Gradient Button
 - [x] Responsive Design und Accessibility
+
+## Phase 36: Auto-Play für TTS
+- [x] Auto-Play Toggle in TTSSettings UI (Switch mit Label)
+- [x] ttsAutoPlay Spalte in userSettings Schema (boolean, default false)
+- [x] Datenbankmigrationen durchgeführt (0007_stiff_mongoose.sql)
+- [x] updateTTSAutoPlay Procedure in Settings Router
+- [x] Auto-Play Logik in ChatInterface integrieren (automatisches Abspielen nach 500ms)
+- [x] Settings Query in ChatInterface für Auto-Play Status
+- [x] Tests für Settings Router (9 bestanden)
+- [x] Tests für Chat Router (7 bestanden)

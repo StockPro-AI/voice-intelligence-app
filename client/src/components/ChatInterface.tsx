@@ -29,6 +29,10 @@ export function ChatInterface({ noteId, noteName }: ChatInterfaceProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const { speak, pause, resume, stop, isPlaying, isPaused } = useTTS();
 
+  // Fetch TTS Auto-Play setting
+  const { data: settings } = trpc.settings.getSettings.useQuery();
+  const autoPlayEnabled = (settings?.settings as any)?.ttsAutoPlay ?? false;
+
   // Fetch chat history
   const { data: chatHistory, isLoading: isLoadingHistory } =
     trpc.chat.getChatHistory.useQuery({ noteId });
@@ -52,6 +56,14 @@ export function ChatInterface({ noteId, noteName }: ChatInterfaceProps) {
       ]);
       setInput("");
       setIsLoading(false);
+      
+      // Auto-play assistant response if enabled
+      if (autoPlayEnabled) {
+        setTimeout(() => {
+          speak(assistantMsg);
+        }, 500);
+      }
+      
       console.log("Message sent successfully");
     },
     onError: (error) => {

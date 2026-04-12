@@ -53,6 +53,7 @@ export const userSettings = mysqlTable("user_settings", {
   darkMode: boolean("darkMode").default(true).notNull(),
   // TTS Configuration
   ttsEnabled: boolean("ttsEnabled").default(true).notNull(),
+  ttsAutoPlay: boolean("ttsAutoPlay").default(false).notNull(),
   ttsVoiceIndex: int("ttsVoiceIndex").default(0).notNull(),
   ttsRate: decimal("ttsRate", { precision: 3, scale: 2 }).default("1").notNull(),
   ttsPitch: decimal("ttsPitch", { precision: 3, scale: 2 }).default("1").notNull(),

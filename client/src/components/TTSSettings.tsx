@@ -12,11 +12,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useTTS } from "@/hooks/useTTS";
+import { Switch } from "@/components/ui/switch";
 import { Volume2, Zap } from "lucide-react";
 
 export function TTSSettings() {
   const { voices, config, updateConfig, speak } = useTTS();
   const [localConfig, setLocalConfig] = useState(config);
+  const [autoPlay, setAutoPlay] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
   // Fetch current TTS settings from server
@@ -32,6 +34,16 @@ export function TTSSettings() {
     },
   });
 
+  // Update TTS Auto-Play mutation
+  const updateAutoPlayMutation = trpc.settings.updateTTSAutoPlay.useMutation({
+    onSuccess: () => {
+      console.log("Auto-Play setting saved successfully");
+    },
+    onError: (error) => {
+      console.error("Failed to save Auto-Play setting:", error);
+    },
+  });
+
   // Initialize local config from server settings
   useEffect(() => {
     if (settings?.settings) {
@@ -43,6 +55,7 @@ export function TTSSettings() {
       };
       setLocalConfig(serverConfig);
       updateConfig(serverConfig);
+      setAutoPlay((settings.settings as any).ttsAutoPlay ?? false);
     }
   }, [settings, updateConfig]);
 
@@ -84,6 +97,11 @@ export function TTSSettings() {
   const handleTestSpeak = () => {
     const testText = "This is a test of the text-to-speech system.";
     speak(testText);
+  };
+
+  const handleAutoPlayChange = (checked: boolean) => {
+    setAutoPlay(checked);
+    updateAutoPlayMutation.mutate({ ttsAutoPlay: checked });
   };
 
   const selectedVoice = voices[localConfig.voiceIndex];
@@ -204,6 +222,23 @@ export function TTSSettings() {
           <p className="text-xs text-slate-600 dark:text-slate-400">
             Adjust the volume of the speech (0% to 100%)
           </p>
+        </div>
+
+        {/* Auto-Play Toggle */}
+        <div className="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-700/50 rounded-lg border border-slate-200 dark:border-slate-600">
+          <div>
+            <Label className="text-sm font-medium text-slate-700 dark:text-slate-300">
+              Auto-Play Responses
+            </Label>
+            <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
+              Automatically speak chat responses
+            </p>
+          </div>
+          <Switch
+            checked={autoPlay}
+            onCheckedChange={handleAutoPlayChange}
+            disabled={updateAutoPlayMutation.isPending}
+          />
         </div>
 
         {/* Test Button */}
