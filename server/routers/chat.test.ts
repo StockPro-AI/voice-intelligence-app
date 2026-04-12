@@ -271,4 +271,165 @@ describe("Chat Router", () => {
       );
     });
   });
+
+  describe("exportChatAsText", () => {
+    it("should export chat history as text", async () => {
+      const mockNote = {
+        id: 1,
+        userId: 1,
+        title: "Test Note",
+        content: "Test content",
+        category: "task",
+        status: "processed",
+        tags: "test",
+      };
+
+      const mockChatHistory = [
+        {
+          id: 1,
+          userId: 1,
+          role: "user",
+          message: "Hello",
+          metadata: JSON.stringify({ noteId: 1 }),
+          createdAt: new Date("2024-01-01T10:00:00Z"),
+        },
+        {
+          id: 2,
+          userId: 1,
+          role: "assistant",
+          message: "Hi there!",
+          metadata: JSON.stringify({ noteId: 1 }),
+          createdAt: new Date("2024-01-01T10:01:00Z"),
+        },
+      ];
+
+      mockDb.select.mockReturnValueOnce({
+        from: vi.fn().mockReturnValue({
+          where: vi.fn().mockReturnValue({
+            limit: vi.fn().mockResolvedValue([mockNote]),
+          }),
+        }),
+      });
+
+      mockDb.select.mockReturnValueOnce({
+        from: vi.fn().mockReturnValue({
+          where: vi.fn().mockReturnValue({
+            orderBy: vi.fn().mockReturnValue({
+              limit: vi.fn().mockResolvedValue(mockChatHistory),
+            }),
+          }),
+        }),
+      });
+
+      const procedure = chatRouter.createCaller(mockContext as any)
+        .exportChatAsText;
+
+      const result = await procedure({ noteId: 1 });
+
+      expect(result.success).toBe(true);
+      expect(result.content).toContain("Chat History Export");
+      expect(result.content).toContain("Test Note");
+      expect(result.content).toContain("Hello");
+      expect(result.content).toContain("Hi there!");
+      expect(result.filename).toMatch(/^chat-export-1-\d+\.txt$/);
+    });
+
+    it("should throw error if note not found", async () => {
+      mockDb.select.mockReturnValue({
+        from: vi.fn().mockReturnValue({
+          where: vi.fn().mockReturnValue({
+            limit: vi.fn().mockResolvedValue([]),
+          }),
+        }),
+      });
+
+      const procedure = chatRouter.createCaller(mockContext as any)
+        .exportChatAsText;
+
+      await expect(procedure({ noteId: 999 })).rejects.toThrow(
+        "Note not found"
+      );
+    });
+  });
+
+  describe("exportChatAsPDF", () => {
+    it("should export chat history as HTML/PDF", async () => {
+      const mockNote = {
+        id: 1,
+        userId: 1,
+        title: "Test Note",
+        content: "Test content",
+        category: "task",
+        status: "processed",
+        tags: "test",
+      };
+
+      const mockChatHistory = [
+        {
+          id: 1,
+          userId: 1,
+          role: "user",
+          message: "Hello",
+          metadata: JSON.stringify({ noteId: 1 }),
+          createdAt: new Date("2024-01-01T10:00:00Z"),
+        },
+        {
+          id: 2,
+          userId: 1,
+          role: "assistant",
+          message: "Hi there!",
+          metadata: JSON.stringify({ noteId: 1 }),
+          createdAt: new Date("2024-01-01T10:01:00Z"),
+        },
+      ];
+
+      mockDb.select.mockReturnValueOnce({
+        from: vi.fn().mockReturnValue({
+          where: vi.fn().mockReturnValue({
+            limit: vi.fn().mockResolvedValue([mockNote]),
+          }),
+        }),
+      });
+
+      mockDb.select.mockReturnValueOnce({
+        from: vi.fn().mockReturnValue({
+          where: vi.fn().mockReturnValue({
+            orderBy: vi.fn().mockReturnValue({
+              limit: vi.fn().mockResolvedValue(mockChatHistory),
+            }),
+          }),
+        }),
+      });
+
+      const procedure = chatRouter.createCaller(mockContext as any)
+        .exportChatAsPDF;
+
+      const result = await procedure({ noteId: 1 });
+
+      expect(result.success).toBe(true);
+      expect(result.content).toContain("<!DOCTYPE html>");
+      expect(result.content).toContain("Chat History");
+      expect(result.content).toContain("Test Note");
+      expect(result.content).toContain("Hello");
+      expect(result.content).toContain("Hi there!");
+      expect(result.filename).toMatch(/^chat-export-1-\d+\.html$/);
+    });
+
+    it("should throw error if note not found", async () => {
+      mockDb.select.mockReturnValue({
+        from: vi.fn().mockReturnValue({
+          where: vi.fn().mockReturnValue({
+            limit: vi.fn().mockResolvedValue([]),
+          }),
+        }),
+      });
+
+      const procedure = chatRouter.createCaller(mockContext as any)
+        .exportChatAsPDF;
+
+      await expect(procedure({ noteId: 999 })).rejects.toThrow(
+        "Note not found"
+      );
+    });
+  });
 });

@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Loader2, Send, Trash2, Volume2, Pause, Play } from "lucide-react";
+import { Loader2, Send, Trash2, Volume2, Pause, Play, Download, FileText } from "lucide-react";
 import { Streamdown } from "streamdown";
 import { useTTS } from "@/hooks/useTTS";
 
@@ -83,6 +83,48 @@ export function ChatInterface({ noteId, noteName }: ChatInterfaceProps) {
     },
   });
 
+  // Export as text query
+  const exportTextQuery = trpc.chat.exportChatAsText.useQuery(
+    { noteId },
+    { enabled: false }
+  );
+
+  // Export as PDF query
+  const exportPDFQuery = trpc.chat.exportChatAsPDF.useQuery(
+    { noteId },
+    { enabled: false }
+  );
+
+  const handleExportAsText = async () => {
+    const result = await exportTextQuery.refetch();
+    if (result.data?.content) {
+      const blob = new Blob([result.data.content], { type: "text/plain" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = result.data.filename || "chat-export.txt";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+  };
+
+  const handleExportAsPDF = async () => {
+    const result = await exportPDFQuery.refetch();
+    if (result.data?.content) {
+      const blob = new Blob([result.data.content], { type: "text/html" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = result.data.filename || "chat-export.html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+  };
+
   // Initialize messages from chat history
   useEffect(() => {
     if (chatHistory) {
@@ -151,15 +193,37 @@ export function ChatInterface({ noteId, noteName }: ChatInterfaceProps) {
           )}
         </div>
         {messages.length > 0 && (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={handleClearHistory}
-            disabled={deleteChatMutation.isPending}
-          >
-            <Trash2 className="w-4 h-4 mr-2" />
-            Clear
-          </Button>
+          <div className="flex gap-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleExportAsText}
+              disabled={exportTextQuery.isFetching}
+              title="Export chat as text file"
+            >
+              <FileText className="w-4 h-4 mr-2" />
+              Export TXT
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleExportAsPDF}
+              disabled={exportPDFQuery.isFetching}
+              title="Export chat as HTML/PDF"
+            >
+              <Download className="w-4 h-4 mr-2" />
+              Export PDF
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleClearHistory}
+              disabled={deleteChatMutation.isPending}
+            >
+              <Trash2 className="w-4 h-4 mr-2" />
+              Clear
+            </Button>
+          </div>
         )}
       </div>
 

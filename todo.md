@@ -381,3 +381,12 @@
 - [x] Settings Query in ChatInterface für Auto-Play Status
 - [x] Tests für Settings Router (9 bestanden)
 - [x] Tests für Chat Router (7 bestanden)
+
+## Phase 37: Chat-Export Funktion
+- [x] exportChatAsText Procedure im Chat Router (Text Format)
+- [x] exportChatAsPDF Procedure im Chat Router (HTML Format)
+- [x] Export Buttons in ChatInterface UI (Export TXT, Export PDF)
+- [x] Download Handler für Dateien (Blob + Download Link)
+- [x] Timestamp und Note Title in Exports
+- [x] Tests für Export Procedures (4 neue Tests, alle bestanden)
+- [x] Ownership Validierung für Sicherheit
